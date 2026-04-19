@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly | SYNCZ</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f9f8f6;
+      --surface: #ffffff;
+      --surface-2: #f2f1ee;
+      --border: #e8e6e1;
+      --border-strong: #d0cdc7;
+      --text: #111110;
+      --text-2: #6b6860;
+      --text-3: #9b9890;
+      --accent-subtle: #f0ede8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      opacity: 0;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    /* NAV */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo { font-size: 15px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+
+    .nav-right { display: flex; gap: 10px; align-items: center; }
+
+    .nav-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-2);
+      letter-spacing: 0.05em;
+      transition: all 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .nav-btn:hover { border-color: var(--text); color: var(--text); }
+    .nav-btn.active { background: var(--text); color: white; border-color: var(--text); }
+
+    /* MAIN */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* MONTH HEADER */
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .month-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .month-arrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 7px;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: all 0.15s;
+    }
+
+    .month-arrow:hover { border-color: var(--text); color: var(--text); }
+
+    /* SUMMARY ROW */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+
+    .summary-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .summary-val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-val span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-left: 4px;
+    }
+
+    /* CHART CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+    }
+
+    .card-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .chart-wrap { position: relative; height: 240px; }
+
+    /* HEATMAP CALENDAR */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-day-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--text-3);
+      text-align: center;
+      letter-spacing: 0.05em;
+      padding-bottom: 6px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: default;
+      transition: transform 0.1s;
+      position: relative;
+    }
+
+    .cal-day:hover { transform: scale(1.08); z-index: 2; }
+
+    .cal-day.empty { background: transparent; border-color: transparent; }
+
+    .cal-day.has-data { cursor: pointer; }
+
+    .cal-day .day-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    .cal-day.heat-1 { background: #e8e6e1; border-color: #d0cdc7; }
+    .cal-day.heat-2 { background: #c8c4bc; border-color: #b5b1a9; }
+    .cal-day.heat-3 { background: #8c8880; border-color: #7a7670; }
+    .cal-day.heat-4 { background: #4a4745; border-color: #3a3836; }
+    .cal-day.heat-5 { background: #111110; border-color: #111110; }
+
+    .cal-day.heat-1 .day-num { color: var(--text-2); }
+    .cal-day.heat-2 .day-num { color: var(--text); }
+    .cal-day.heat-3 .day-num { color: #f0ede8; }
+    .cal-day.heat-4 .day-num { color: #f0ede8; }
+    .cal-day.heat-5 .day-num { color: white; }
+
+    .cal-day .day-min {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      color: inherit;
+      opacity: 0.7;
+    }
+
+    /* TOOLTIP */
+    .tooltip {
+      position: fixed;
+      background: var(--text);
+      color: white;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* LEGEND */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .legend-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--text-3);
+    }
+
+    .legend-boxes {
+      display: flex;
+      gap: 4px;
+    }
+
+    .legend-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    /* TWO COL */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .nav { padding: 16px 20px; }
+      .main { padding: 24px 20px; }
+      .summary-row { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .chart-wrap { height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">SYNCZ</div>
+  <div class="nav-right">
+    <a class="nav-btn" href="dashboard.html">← Dashboard</a>
+    <a class="nav-btn active" href="monthly.html">Monthly</a>
+    <a class="nav-btn" href="subjects.html">Subjects</a>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- MONTH NAV -->
+  <div class="month-nav">
+    <button class="month-arrow" onclick="changeMonth(-1)">←</button>
+    <div class="month-title" id="monthTitle">—</div>
+    <button class="month-arrow" onclick="changeMonth(1)">→</button>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-row">
+    <div class="summary-card">
+      <div class="summary-label">Total Hours</div>
+      <div class="summary-val" id="sumHours">0<span>h</span></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Active Days</div>
+      <div class="summary-val" id="sumDays">0<span>days</span></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Best Day</div>
+      <div class="summary-val" id="sumBest">0<span>min</span></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Daily Avg</div>
+      <div class="summary-val" id="sumAvg">0<span>min</span></div>
+    </div>
+  </div>
+
+  <!-- BAR CHART -->
+  <div class="card">
+    <div class="card-label">Daily Breakdown — Minutes Studied</div>
+    <div class="chart-wrap">
+      <canvas id="barChart"></canvas>
+    </div>
+  </div>
+
+  <!-- CALENDAR + WEEKLY -->
+  <div class="two-col">
+
+    <!-- HEATMAP CALENDAR -->
+    <div class="card">
+      <div class="card-label">Study Heatmap</div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span class="legend-label">Less</span>
+        <div class="legend-boxes">
+          <div class="legend-box" style="background:#f2f1ee;border:1px solid #e8e6e1"></div>
+          <div class="legend-box" style="background:#e8e6e1"></div>
+          <div class="legend-box" style="background:#c8c4bc"></div>
+          <div class="legend-box" style="background:#4a4745"></div>
+          <div class="legend-box" style="background:#111110"></div>
+        </div>
+        <span class="legend-label">More</span>
+      </div>
+    </div>
+
+    <!-- WEEKLY TOTALS -->
+    <div class="card">
+      <div class="card-label">Week-by-Week</div>
+      <div class="chart-wrap">
+        <canvas id="weekChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const user = localStorage.getItem("user") || "guest";
+const daily = JSON.parse(localStorage.getItem(user + "_daily") || "{}");
+
+let viewYear = new Date().getFullYear();
+let viewMonth = new Date().getMonth();
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+let barChart, weekChart;
+
+function changeMonth(dir) {
+  viewMonth += dir;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  render();
+}
+
+function getDaysInMonth(y, m) {
+  return new Date(y, m + 1, 0).getDate();
+}
+
+function getMonthData() {
+  const days = getDaysInMonth(viewYear, viewMonth);
+  const result = [];
+  for (let d = 1; d <= days; d++) {
+    const key = new Date(viewYear, viewMonth, d).toDateString();
+    result.push({ day: d, key, sec: daily[key] || 0 });
+  }
+  return result;
+}
+
+function heatClass(min, max) {
+  if (max === 0) return "";
+  const ratio = min / max;
+  if (ratio === 0) return "";
+  if (ratio < 0.2) return "heat-1";
+  if (ratio < 0.4) return "heat-2";
+  if (ratio < 0.6) return "heat-3";
+  if (ratio < 0.8) return "heat-4";
+  return "heat-5";
+}
+
+function render() {
+  document.getElementById("monthTitle").textContent = MONTHS[viewMonth] + " " + viewYear;
+
+  const data = getMonthData();
+  const minutes = data.map(d => Math.round(d.sec / 60));
+  const activeDays = data.filter(d => d.sec > 0).length;
+  const totalMin = minutes.reduce((a, b) => a + b, 0);
+  const bestMin = Math.max(...minutes, 0);
+  const avgMin = activeDays > 0 ? Math.round(totalMin / activeDays) : 0;
+
+  document.getElementById("sumHours").innerHTML = (totalMin / 60).toFixed(1) + '<span>h</span>';
+  document.getElementById("sumDays").innerHTML = activeDays + '<span>days</span>';
+  document.getElementById("sumBest").innerHTML = bestMin + '<span>min</span>';
+  document.getElementById("sumAvg").innerHTML = avgMin + '<span>min</span>';
+
+  renderBarChart(data, minutes);
+  renderCalendar(data, minutes);
+  renderWeekChart(data, minutes);
+}
+
+function renderBarChart(data, minutes) {
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: {
+      labels: data.map(d => d.day),
+      datasets: [{
+        data: minutes,
+        backgroundColor: minutes.map(m => m > 0 ? "#111110" : "#f2f1ee"),
+        borderRadius: 3,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => ` ${ctx.raw} min` }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { font: { family: 'DM Mono', size: 9 }, color: '#9b9890', maxTicksLimit: 10 }
+        },
+        y: {
+          grid: { color: '#f2f1ee' },
+          border: { display: false },
+          ticks: { font: { family: 'DM Mono', size: 9 }, color: '#9b9890' }
+        }
+      }
+    }
+  });
+}
+
+function renderCalendar(data, minutes) {
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+  const maxMin = Math.max(...minutes, 1);
+
+  // Day labels
+  DAYS.forEach(d => {
+    const el = document.createElement("div");
+    el.className = "cal-day-label";
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  // First day offset
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement("div");
+    el.className = "cal-day empty";
+    grid.appendChild(el);
+  }
+
+  const tooltip = document.getElementById("tooltip");
+
+  data.forEach((d, i) => {
+    const el = document.createElement("div");
+    const min = minutes[i];
+    el.className = "cal-day " + heatClass(min, maxMin);
+    if (min > 0) el.classList.add("has-data");
+
+    const numEl = document.createElement("div");
+    numEl.className = "day-num";
+    numEl.textContent = d.day;
+    el.appendChild(numEl);
+
+    if (min > 0) {
+      const minEl = document.createElement("div");
+      minEl.className = "day-min";
+      minEl.textContent = min > 59 ? (min/60).toFixed(1)+"h" : min+"m";
+      el.appendChild(minEl);
+
+      el.addEventListener("mouseenter", (e) => {
+        tooltip.textContent = `${MONTHS[viewMonth]} ${d.day} — ${min} min`;
+        tooltip.style.display = "block";
+      });
+      el.addEventListener("mousemove", (e) => {
+        tooltip.style.left = (e.clientX + 12) + "px";
+        tooltip.style.top = (e.clientY - 28) + "px";
+      });
+      el.addEventListener("mouseleave", () => {
+        tooltip.style.display = "none";
+      });
+    }
+
+    grid.appendChild(el);
+  });
+}
+
+function renderWeekChart(data, minutes) {
+  // Group into weeks
+  const weeks = [];
+  let week = 0;
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+
+  data.forEach((d, i) => {
+    const dayOfWeek = (firstDay + i) % 7;
+    if (!weeks[week]) weeks[week] = 0;
+    weeks[week] += minutes[i];
+    if (dayOfWeek === 6) week++;
+  });
+
+  if (weekChart) weekChart.destroy();
+  weekChart = new Chart(document.getElementById("weekChart"), {
+    type: "bar",
+    data: {
+      labels: weeks.map((_, i) => `Wk ${i + 1}`),
+      datasets: [{
+        label: "min",
+        data: weeks,
+        backgroundColor: "#111110",
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.raw} min` } }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { font: { family: 'DM Mono', size: 10 }, color: '#9b9890' }
+        },
+        y: {
+          grid: { color: '#f2f1ee' },
+          border: { display: false },
+          ticks: { font: { family: 'DM Mono', size: 10 }, color: '#9b9890' }
+        }
+      }
+    }
+  });
+}
+
+render();
+</script>
+</body>
+</html>

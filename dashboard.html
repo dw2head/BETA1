@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | SYNCZ</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f9f8f6;
+      --surface: #ffffff;
+      --surface-2: #f2f1ee;
+      --border: #e8e6e1;
+      --border-strong: #d0cdc7;
+      --text: #111110;
+      --text-2: #6b6860;
+      --text-3: #9b9890;
+      --accent: #111110;
+      --accent-subtle: #f0ede8;
+      --timer-color: #111110;
+      --running: #22c55e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ─── NAV ─── */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-2);
+      letter-spacing: 0.05em;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .nav-btn.danger:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      padding: 48px 48px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-inner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero-number {
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-number span {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+    }
+
+    .hero-stat {
+      text-align: right;
+    }
+
+    .hero-stat-val {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .hero-stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .streak-fire { font-size: 20px; margin-right: 4px; }
+
+    /* ─── GRID ─── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      gap: 20px;
+      padding: 20px 48px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    /* ─── TIMER CARD ─── */
+    .timer-display {
+      font-family: 'DM Mono', monospace;
+      font-size: 46px;
+      font-weight: 400;
+      text-align: center;
+      letter-spacing: 0.04em;
+      color: var(--timer-color);
+      padding: 18px 0;
+      transition: color 0.3s;
+    }
+
+    .timer-display.running {
+      color: var(--running);
+    }
+
+    .timer-status {
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-3);
+      margin-bottom: 16px;
+      height: 14px;
+    }
+
+    .timer-status.on::before {
+      content: '● ';
+      color: var(--running);
+    }
+
+    .timer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .timer-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: all 0.15s;
+    }
+
+    .timer-btn:hover {
+      background: var(--accent-subtle);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .timer-btn.start-btn:hover {
+      background: var(--text);
+      color: white;
+      border-color: var(--text);
+    }
+
+    .subject-wrap {
+      position: relative;
+    }
+
+    .subject-wrap input {
+      width: 100%;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .subject-wrap input:focus {
+      border-color: var(--text);
+    }
+
+    .subject-wrap input::placeholder {
+      color: var(--text-3);
+    }
+
+    /* ─── STATS CARD ─── */
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .stat-row-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-3);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-row-val {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* ─── CHART CARD ─── */
+    .chart-wrap {
+      position: relative;
+      height: 160px;
+    }
+
+    /* ─── NAV LINKS ─── */
+    .page-links {
+      display: flex;
+      gap: 10px;
+      padding: 0 48px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .page-link {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text-2);
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .page-link:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .nav { padding: 16px 20px; }
+      .hero { padding: 20px 20px 0; }
+      .hero-inner { flex-direction: column; gap: 24px; }
+      .hero-stats { justify-content: flex-start; }
+      .hero-stat { text-align: left; }
+      .grid { grid-template-columns: 1fr; padding: 16px 20px 40px; }
+      .page-links { padding: 0 20px 16px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">SYNCZ</div>
+  <div class="nav-right">
+    <a class="nav-btn" href="monthly.html">Monthly</a>
+    <a class="nav-btn" href="subjects.html">Subjects</a>
+    <a class="nav-btn" href="index.html">Home</a>
+    <button class="nav-btn danger" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- HERO TOTAL -->
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-label">Total Hours Studied</div>
+      <div class="hero-number" id="bigTotal">0<span>h</span></div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="heroStreak">0 <span class="streak-fire">🔥</span></div>
+        <div class="hero-stat-label">Day Streak</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="heroTotal">00:00</div>
+        <div class="hero-stat-label">Today</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE LINKS -->
+<div class="page-links">
+  <a class="page-link" href="monthly.html">→ Monthly Analytics</a>
+  <a class="page-link" href="subjects.html">→ Subject Breakdown</a>
+</div>
+
+<!-- MAIN GRID -->
+<div class="grid">
+
+  <!-- LEFT: STATS -->
+  <div class="card">
+    <div class="card-label">Overview</div>
+
+    <div class="stat-row">
+      <span class="stat-row-label">Total Time</span>
+      <span class="stat-row-val" id="totalTime">00:00:00</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-row-label">Streak</span>
+      <span class="stat-row-val"><span id="streak">0</span> days 🔥</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-row-label">Today</span>
+      <span class="stat-row-val" id="todayTime">0 min</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-row-label">Sessions</span>
+      <span class="stat-row-val" id="sessions">0</span>
+    </div>
+  </div>
+
+  <!-- CENTER: TIMER -->
+  <div class="card">
+    <div class="card-label">Study Timer</div>
+
+    <div class="timer-status" id="timerStatus">IDLE</div>
+    <div class="timer-display" id="timer">00:00:00</div>
+
+    <div class="timer-btns">
+      <button class="timer-btn start-btn" onclick="start()">START</button>
+      <button class="timer-btn" onclick="pause()">PAUSE</button>
+      <button class="timer-btn" onclick="resetTimer()">RESET</button>
+    </div>
+
+    <div class="subject-wrap">
+      <input type="text" id="subject" placeholder="Subject (Math, Physics...)">
+    </div>
+  </div>
+
+  <!-- RIGHT: GRAPH -->
+  <div class="card">
+    <div class="card-label">Weekly Progress</div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── USER ───
+const user = localStorage.getItem("user") || "guest";
+
+// ─── TIMER STATE ───
+let seconds = 0;
+let interval = null;
+let isRunning = false;
+let totalSeconds = Number(localStorage.getItem(user + "_time") || 0);
+let sessionCount = Number(localStorage.getItem(user + "_sessions") || 0);
+
+// ─── STREAK ───
+const today = new Date().toDateString();
+const lastDay = localStorage.getItem(user + "_lastDay");
+let streak = Number(localStorage.getItem(user + "_streak") || 0);
+
+if (lastDay !== today) {
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  streak = (lastDay === yesterday) ? streak + 1 : 1;
+  localStorage.setItem(user + "_streak", streak);
+  localStorage.setItem(user + "_lastDay", today);
+}
+
+// ─── INIT ───
+updateAll();
+loadChart();
+
+// ─── TIMER FUNCTIONS ───
+function start() {
+  if (isRunning) return;
+  isRunning = true;
+  interval = setInterval(() => { seconds++; updateTimerDisplay(); }, 1000);
+  document.getElementById("timerStatus").textContent = "RUNNING";
+  document.getElementById("timerStatus").classList.add("on");
+  document.getElementById("timer").classList.add("running");
+}
+
+function pause() {
+  if (!isRunning) return;
+  clearInterval(interval);
+  interval = null;
+  isRunning = false;
+
+  totalSeconds += seconds;
+  sessionCount++;
+
+  localStorage.setItem(user + "_time", totalSeconds);
+  localStorage.setItem(user + "_sessions", sessionCount);
+
+  saveDaily(seconds);
+  saveSubject(seconds);
+
+  seconds = 0;
+  updateAll();
+  loadChart();
+
+  document.getElementById("timerStatus").textContent = "PAUSED";
+  document.getElementById("timerStatus").classList.remove("on");
+  document.getElementById("timer").classList.remove("running");
+}
+
+function resetTimer() {
+  clearInterval(interval);
+  interval = null;
+  isRunning = false;
+  seconds = 0;
+  updateTimerDisplay();
+  document.getElementById("timerStatus").textContent = "IDLE";
+  document.getElementById("timerStatus").classList.remove("on");
+  document.getElementById("timer").classList.remove("running");
+}
+
+// ─── DISPLAY ───
+function fmt(s) {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+}
+
+function pad(n) { return n.toString().padStart(2, "0"); }
+
+function updateTimerDisplay() {
+  document.getElementById("timer").textContent = fmt(seconds);
+}
+
+function updateAll() {
+  document.getElementById("streak").textContent = streak;
+  document.getElementById("heroStreak").innerHTML = streak + ' <span class="streak-fire">🔥</span>';
+  document.getElementById("totalTime").textContent = fmt(totalSeconds);
+  document.getElementById("bigTotal").innerHTML = (totalSeconds / 3600).toFixed(1) + '<span>h</span>';
+  document.getElementById("sessions").textContent = sessionCount;
+
+  // Today's time
+  const daily = JSON.parse(localStorage.getItem(user + "_daily") || "{}");
+  const todaySec = daily[today] || 0;
+  const todayMin = Math.round(todaySec / 60);
+  document.getElementById("todayTime").textContent = todayMin > 59
+    ? (todaySec / 3600).toFixed(1) + "h"
+    : todayMin + " min";
+  document.getElementById("heroTotal").textContent = todayMin > 59
+    ? (todaySec / 3600).toFixed(1) + "h"
+    : todayMin + " min";
+}
+
+// ─── SAVE DAILY ───
+function saveDaily(sec) {
+  const data = JSON.parse(localStorage.getItem(user + "_daily") || "{}");
+  data[today] = (data[today] || 0) + sec;
+  localStorage.setItem(user + "_daily", JSON.stringify(data));
+}
+
+// ─── SAVE SUBJECT ───
+function saveSubject(sec) {
+  const subject = document.getElementById("subject").value.trim();
+  if (!subject) return;
+
+  const data = JSON.parse(localStorage.getItem(user + "_subjects") || "{}");
+  if (!data[subject]) data[subject] = {};
+
+  data[subject].total = (data[subject].total || 0) + sec;
+  data[subject][today] = (data[subject][today] || 0) + sec;
+
+  localStorage.setItem(user + "_subjects", JSON.stringify(data));
+}
+
+// ─── CHART ───
+let chartInst;
+
+function loadChart() {
+  const raw = JSON.parse(localStorage.getItem(user + "_daily") || "{}");
+  const keys = Object.keys(raw).slice(-7);
+
+  const labels = keys.map(k => {
+    const d = new Date(k);
+    return d.toLocaleDateString('en', { weekday: 'short' });
+  });
+  const values = keys.map(k => Math.round(raw[k] / 60));
+
+  if (chartInst) chartInst.destroy();
+
+  chartInst = new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+      labels: labels.length ? labels : ['—'],
+      datasets: [{
+        label: "min",
+        data: values.length ? values : [0],
+        backgroundColor: "#111110",
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw} min`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { font: { family: 'DM Mono', size: 10 }, color: '#9b9890' }
+        },
+        y: {
+          grid: { color: '#f2f1ee' },
+          border: { display: false },
+          ticks: { font: { family: 'DM Mono', size: 10 }, color: '#9b9890' }
+        }
+      }
+    }
+  });
+}
+
+// ─── LOGOUT ───
+function logout() {
+  localStorage.removeItem("user");
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

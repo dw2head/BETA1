@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | SYNCZ</title>
+
+<style>
+:root {
+    --black: #000;
+    --white: #fff;
+    --gray: #777;
+    --border: #e5e5e5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: var(--white);
+    color: var(--black);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Container */
+.login-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+/* Title */
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* Inputs */
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: var(--black);
+}
+
+/* Button */
+.btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+/* Extra links */
+.extra {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.extra a {
+    text-decoration: none;
+    color: var(--gray);
+}
+
+/* Footer text */
+.bottom-text {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.bottom-text a {
+    color: var(--black);
+    text-decoration: none;
+    font-weight: 500;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+    <h2>Login</h2>
+
+    <form>
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" required>
+        </div>
+
+        <button class="btn">Login</button>
+    </form>
+    <div class="bottom-text">
+        Don't have an account? <a href="register.html">Register</a>
+    </div>
+</div>
+<script>
+document.querySelector("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const username = document.querySelectorAll("input")[0].value.trim();
+    const password = document.querySelectorAll("input")[1].value.trim();
+
+    try {
+        const res = await fetch("http://localhost:3000/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ username, password })
+        });
+
+        // 🔥 HANDLE SERVER DOWN / BAD RESPONSE
+        if (!res.ok) {
+            const errData = await res.json();
+            alert(errData.msg || "Login failed");
+            return;
+        }
+
+        const data = await res.json();
+        alert(data.msg);
+
+        if (data.msg === "Login success") {
+            window.location.href = "dashboard.html";
+        }
+
+    } catch (err) {
+        console.error(err);
+        alert("❌ Cannot connect to server. Is server running?");
+    }
+});
+</script>
+</body>
+</html>

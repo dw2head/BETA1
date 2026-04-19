@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | SYNCZ</title>
+
+<style>
+:root {
+    --black: #000;
+    --white: #fff;
+    --gray: #777;
+    --border: #e5e5e5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: var(--white);
+    color: var(--black);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Container */
+.register-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+/* Title */
+.register-box h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* Inputs */
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: var(--black);
+}
+
+/* Button */
+.btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+/* Extra (optional spacing match with login) */
+.extra {
+    font-size: 13px;
+    margin-top: 10px;
+    text-align: right;
+}
+
+.extra a {
+    text-decoration: none;
+    color: var(--gray);
+}
+
+/* Footer text */
+.bottom-text {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.bottom-text a {
+    color: var(--black);
+    text-decoration: none;
+    font-weight: 500;
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-box">
+    <h2>Create Account</h2>
+
+    <form>
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" required>
+        </div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" required>
+        </div>
+
+        <div class="input-group">
+            <label>Confirm Password</label>
+            <input type="password" required>
+        </div>
+
+        <button class="btn">Register</button>
+    </form>
+
+    <div class="bottom-text">
+        Already have an account? <a href="login.html">Login</a>
+    </div>
+</div>
+<script>
+document.querySelector("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const username = document.querySelectorAll("input")[0].value;
+    const email = document.querySelectorAll("input")[1].value;
+    const password = document.querySelectorAll("input")[2].value;
+    const confirm = document.querySelectorAll("input")[3].value;
+
+    if (password !== confirm) {
+        alert("Passwords do not match");
+        return;
+    }
+
+    const res = await fetch("http://localhost:3000/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ username, email, password })
+    });
+
+    const data = await res.text();
+    alert(data);
+
+    if (data === "Registered Successfully") {
+        window.location.href = "login.html";
+    }
+});
+</script>
+</body>
+</html>

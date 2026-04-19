@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYNCZ — Study Smarter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:          #f9f8f6;
+      --bg-dark:     #111110;
+      --surface:     #ffffff;
+      --surface-off: #f2f1ee;
+      --border:      #e8e6e1;
+      --border-mid:  #d0cdc7;
+      --text:        #111110;
+      --text-2:      #6b6860;
+      --text-3:      #9b9890;
+      --gold:        #b8962e;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 60px;
+      height: 64px;
+      background: rgba(249,248,246,0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    /* GOLD TOUCH 1 — logo dot */
+    .nav-logo .dot { color: var(--gold); }
+
+    .nav-links { display: flex; list-style: none; gap: 40px; }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-2);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn-ghost {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 8px 18px;
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      background: none;
+      color: var(--text-2);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+    .btn-solid {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 8px 20px;
+      border-radius: 5px;
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.15s;
+    }
+
+    .btn-solid:hover { background: #2a2825; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 60px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* grid pattern */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* fade to bg at edges */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 30%, var(--bg) 100%);
+      pointer-events: none;
+    }
+
+    .hero-inner { position: relative; z-index: 1; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: up 0.7s ease 0.1s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 7.5vw, 100px);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: up 0.8s ease 0.25s forwards;
+    }
+
+    .hero-title em { font-style: italic; font-weight: 600; }
+
+    /* GOLD TOUCH 2 — one italic word in the hero headline */
+    .hero-title .gold-word { font-style: italic; font-weight: 600; color: var(--gold); }
+
+    .hero-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 2;
+      color: var(--text-2);
+      max-width: 460px;
+      margin: 0 auto 44px;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      animation: up 0.8s ease 0.4s forwards;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+      opacity: 0;
+      animation: up 0.8s ease 0.55s forwards;
+    }
+
+    .btn-lg {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 13px 30px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-block;
+    }
+
+    .btn-lg.dark {
+      background: var(--text);
+      color: white;
+      border: 1px solid var(--text);
+    }
+
+    .btn-lg.dark:hover {
+      background: #2a2825;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+
+    .btn-lg.light {
+      background: none;
+      color: var(--text-2);
+      border: 1px solid var(--border-mid);
+    }
+
+    .btn-lg.light:hover { border-color: var(--text); color: var(--text); }
+
+    /* hero stat bar */
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      opacity: 0;
+      animation: up 0.8s ease 0.7s forwards;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .h-stat {
+      flex: 1;
+      padding: 18px 10px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .h-stat:last-child { border-right: none; }
+
+    .h-stat-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .h-stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--text-3);
+      text-transform: uppercase;
+    }
+
+    @keyframes up {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── MARQUEE ─── */
+    .marquee {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-off);
+      padding: 13px 0;
+      overflow: hidden;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: slide 28s linear infinite;
+    }
+
+    .marquee-item {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      padding: 0 36px;
+      white-space: nowrap;
+    }
+
+    /* GOLD TOUCH 3 — marquee separator dots */
+    .marquee-item .sep { color: var(--gold); margin: 0 4px; }
+
+    @keyframes slide {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── SECTIONS ─── */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 96px 60px;
+    }
+
+    .sec-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 14px;
+    }
+
+    .sec-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 56px;
+    }
+
+    .sec-title em { font-style: italic; font-weight: 600; }
+
+    /* ─── FEATURE GRID ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--border);
+      gap: 1px;
+    }
+
+    .feat {
+      background: var(--surface);
+      padding: 36px 32px;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .feat:hover { background: var(--surface-off); }
+
+    .feat::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--text);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s ease;
+    }
+
+    .feat:hover::after { transform: scaleX(1); }
+
+    .feat-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-3);
+      margin-bottom: 20px;
+    }
+
+    .feat-icon { font-size: 20px; margin-bottom: 14px; display: block; }
+    .feat-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+
+    .feat-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      line-height: 1.9;
+      color: var(--text-3);
+    }
+
+    /* ─── STEPS ─── */
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .step { background: var(--surface); padding: 32px 28px; transition: background 0.2s; }
+    .step:hover { background: var(--surface-off); }
+
+    .step-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px;
+      font-weight: 600;
+      color: var(--border-mid);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .step-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+
+    .step-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      line-height: 1.9;
+      color: var(--text-3);
+    }
+
+    /* ─── STATS BAND ─── */
+    .stats-band { background: var(--bg-dark); }
+
+    .stats-band-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px 60px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+    }
+
+    .s-stat { padding: 0 20px; border-right: 1px solid rgba(255,255,255,0.08); }
+    .s-stat:last-child { border-right: none; }
+
+    .s-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px;
+      font-weight: 600;
+      color: white;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .s-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .testi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 26px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .testi:hover {
+      border-color: var(--border-mid);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    /* GOLD TOUCH 4 — star ratings only */
+    .testi-stars { color: var(--gold); font-size: 12px; letter-spacing: 3px; margin-bottom: 14px; }
+
+    .testi-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      font-style: italic;
+      line-height: 1.7;
+      color: var(--text-2);
+      margin-bottom: 22px;
+    }
+
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+
+    .testi-av {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--surface-off);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .testi-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .testi-role { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-3); margin-top: 2px; }
+
+    /* ─── CTA ─── */
+    .cta-wrap {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cta-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 100px 60px;
+      text-align: center;
+    }
+
+    .cta-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .cta-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .cta-title em { font-style: italic; font-weight: 600; }
+
+    .cta-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.9;
+      letter-spacing: 0.04em;
+      margin-bottom: 44px;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg-dark);
+      color: rgba(255,255,255,0.35);
+      padding: 56px 60px 32px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 28px;
+    }
+
+    .f-logo {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: white;
+      margin-bottom: 12px;
+    }
+
+    /* gold dot in footer logo mirrors nav */
+    .f-logo .dot { color: var(--gold); }
+
+    .f-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      line-height: 1.9;
+      color: rgba(255,255,255,0.25);
+      max-width: 220px;
+    }
+
+    .f-col-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .f-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .f-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .f-links a:hover { color: rgba(255,255,255,0.65); }
+
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; }
+
+    .f-copy {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: rgba(255,255,255,0.18);
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      nav { padding: 0 32px; }
+      .nav-links { display: none; }
+      .section { padding: 72px 32px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .steps-row { grid-template-columns: 1fr 1fr; }
+      .stats-band-inner { grid-template-columns: 1fr 1fr; gap: 32px; padding: 48px 32px; }
+      .s-stat { border-right: none; padding-bottom: 24px; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .cta-inner { padding: 72px 32px; }
+      footer { padding: 48px 32px 28px; }
+    }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      .hero { padding: 60px 24px 48px; }
+      .section { padding: 56px 24px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps-row { grid-template-columns: 1fr; }
+      .stats-band-inner { grid-template-columns: 1fr; padding: 40px 24px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+      .cta-inner { padding: 56px 24px; }
+      footer { padding: 40px 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-logo">SYNCZ<span class="dot">.</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-ghost">Login</a>
+    <a href="register.html" class="btn-solid">Get Started</a>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── */
+<section class="hero">
+  <div class="hero-inner">
+
+    <div class="hero-tag">
+      <span>✦</span> Study Tracker for Serious Students
+    </div>
+
+    <h1 class="hero-title">
+      Study with<br>
+      <em>clarity</em> &amp; <span class="gold-word">purpose.</span>
+    </h1>
+
+    <p class="hero-sub">
+      Track sessions. Build streaks. Break down every subject.<br>
+      Clean data, zero noise — just you and your work.
+    </p>
+
+    <div class="hero-btns">
+      <a href="register.html" class="btn-lg dark">Start Tracking — It's Free</a>
+      <a href="login.html" class="btn-lg light">Sign In</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="h-stat">
+        <div class="h-stat-val">10K+</div>
+        <div class="h-stat-label">Students</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat-val">2M+</div>
+        <div class="h-stat-label">Hours Logged</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat-val">4.9</div>
+        <div class="h-stat-label">Rating</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat-val">Free</div>
+        <div class="h-stat-label">Always</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── MARQUEE ─── -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span class="marquee-item">Study Timer <span class="sep">✦</span></span>
+    <span class="marquee-item">Daily Streaks <span class="sep">✦</span></span>
+    <span class="marquee-item">Subject Tracking <span class="sep">✦</span></span>
+    <span class="marquee-item">Monthly Analytics <span class="sep">✦</span></span>
+    <span class="marquee-item">Heatmap Calendar <span class="sep">✦</span></span>
+    <span class="marquee-item">Progress Charts <span class="sep">✦</span></span>
+    <span class="marquee-item">Per-Subject Graphs <span class="sep">✦</span></span>
+    <span class="marquee-item">Session History <span class="sep">✦</span></span>
+    <span class="marquee-item">Study Timer <span class="sep">✦</span></span>
+    <span class="marquee-item">Daily Streaks <span class="sep">✦</span></span>
+    <span class="marquee-item">Subject Tracking <span class="sep">✦</span></span>
+    <span class="marquee-item">Monthly Analytics <span class="sep">✦</span></span>
+    <span class="marquee-item">Heatmap Calendar <span class="sep">✦</span></span>
+    <span class="marquee-item">Progress Charts <span class="sep">✦</span></span>
+    <span class="marquee-item">Per-Subject Graphs <span class="sep">✦</span></span>
+    <span class="marquee-item">Session History <span class="sep">✦</span></span>
+  </div>
+</div>
+
+<!-- ─── FEATURES ─── -->
+<section class="section" id="features">
+  <div class="sec-label">What You Get</div>
+  <h2 class="sec-title">Built for the student<br>who means <em>business.</em></h2>
+
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-num">01</div>
+      <span class="feat-icon">⏱</span>
+      <div class="feat-title">Precision Timer</div>
+      <p class="feat-desc">Start, pause, and save sessions by subject. Every second is captured and attributed automatically.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">02</div>
+      <span class="feat-icon">🔥</span>
+      <div class="feat-title">Streak System</div>
+      <p class="feat-desc">Daily streaks reset if you miss a day — the cleanest motivator there is. Show up. Keep it alive.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">03</div>
+      <span class="feat-icon">📊</span>
+      <div class="feat-title">Monthly Analytics</div>
+      <p class="feat-desc">Bar charts, week-by-week totals, and a study heatmap — navigate any past month and see the full picture.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">04</div>
+      <span class="feat-icon">📚</span>
+      <div class="feat-title">Subject Breakdown</div>
+      <p class="feat-desc">See exactly how much time you've put into Math, Physics, English — each with its own graph and heatmap.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">05</div>
+      <span class="feat-icon">🗓</span>
+      <div class="feat-title">Heatmap Calendar</div>
+      <p class="feat-desc">A GitHub-style heatmap shows your consistency at a glance. Darker = deeper work. Build the dark grid.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">06</div>
+      <span class="feat-icon">🔐</span>
+      <div class="feat-title">Secure Accounts</div>
+      <p class="feat-desc">Password hashing, per-user data isolation, clean session management. Your data belongs only to you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="section" id="how" style="padding-top:0">
+  <div class="sec-label">The Process</div>
+  <h2 class="sec-title">Four steps to<br><em>total clarity.</em></h2>
+
+  <div class="steps-row">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Create Account</div>
+      <p class="step-desc">Register in seconds. No email verification, no friction — just a username and password.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Start a Session</div>
+      <p class="step-desc">Choose a subject, hit start. Study. The timer runs quietly in the background.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Pause to Save</div>
+      <p class="step-desc">Hit pause to log the session. Data is stored instantly — no syncing, no waiting.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Review Progress</div>
+      <p class="step-desc">Open Monthly or Subjects to see your heatmaps, streaks, and breakdowns evolve over time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS BAND ─── -->
+<div class="stats-band">
+  <div class="stats-band-inner">
+    <div class="s-stat">
+      <div class="s-val">10K+</div>
+      <div class="s-label">Active Students</div>
+    </div>
+    <div class="s-stat">
+      <div class="s-val">2M+</div>
+      <div class="s-label">Hours Logged</div>
+    </div>
+    <div class="s-stat">
+      <div class="s-val">98%</div>
+      <div class="s-label">Retention Rate</div>
+    </div>
+    <div class="s-stat">
+      <div class="s-val">4.9★</div>
+      <div class="s-label">Avg Rating</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="section" id="reviews">
+  <div class="sec-label">Student Voices</div>
+  <h2 class="sec-title">What they actually<br><em>say.</em></h2>
+
+  <div class="testi-grid">
+    <div class="testi">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"SYNCZ changed how I approach studying. Watching the heatmap fill up is genuinely addicting — haven't broken my streak in 6 weeks."</p>
+      <div class="testi-author">
+        <div class="testi-av">AR</div>
+        <div>
+          <div class="testi-name">Arjun Rao</div>
+          <div class="testi-role">Engineering Student</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"The subject breakdown showed me I was spending 80% of time on one course. SYNCZ helped me rebalance everything completely."</p>
+      <div class="testi-author">
+        <div class="testi-av">PM</div>
+        <div>
+          <div class="testi-name">Priya Mehta</div>
+          <div class="testi-role">Medical Student</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Clean, fast, no distractions. Other apps want you to journal and set 40 goals. SYNCZ just tracks time and shows you data."</p>
+      <div class="testi-author">
+        <div class="testi-av">KS</div>
+        <div>
+          <div class="testi-name">Karan Shah</div>
+          <div class="testi-role">MBA Candidate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<div class="cta-wrap">
+  <div class="cta-inner">
+    <div class="cta-label">Ready to begin?</div>
+    <h2 class="cta-title">Your best study year<br>starts <em>today.</em></h2>
+    <p class="cta-sub">Join thousands of students who track, reflect, and grow.<br>Free. No credit card. No nonsense.</p>
+    <div class="hero-btns">
+      <a href="register.html" class="btn-lg dark">Create Free Account</a>
+      <a href="login.html" class="btn-lg light">I Already Have One</a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="f-logo">SYNCZ<span class="dot">.</span></div>
+      <p class="f-desc">A minimal study tracker built for students who take their time seriously. Track sessions, build streaks, master your subjects.</p>
+    </div>
+    <div>
+      <div class="f-col-title">Product</div>
+      <ul class="f-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="monthly.html">Monthly Analytics</a></li>
+        <li><a href="subjects.html">Subject Tracker</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="f-col-title">Account</div>
+      <ul class="f-links">
+        <li><a href="register.html">Register</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="f-col-title">Methods</div>
+      <ul class="f-links">
+        <li><a href="#">Pomodoro Technique</a></li>
+        <li><a href="#">Spaced Repetition</a></li>
+        <li><a href="#">Active Recall</a></li>
+        <li><a href="#">Deep Work</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="f-copy">© 2025 SYNCZ — All rights reserved</div>
+    <div class="f-copy">Made for students who mean it.</div>
+  </div>
+</footer>
+
+</body>
+</html>
